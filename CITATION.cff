@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this dataset or software, please cite it as below."
 title: "The IEA Wind 2200-22-MW Reference Offshore Wind Plants"
 type: dataset
-version: "1.0"
-date-released: "2026-10-22"
-doi: 10.5281/zenodo.23569978
+version: "1.1"
+date-released: "2026-11-19"
+doi: 10.5281/zenodo.24374428
 repository-code: "https://github.com/IEAWindSystems/IEA-Wind-2200-22-ROWP"
 license: Apache-2.0
 keywords:
