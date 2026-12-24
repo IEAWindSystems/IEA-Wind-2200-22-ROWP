@@ -453,13 +453,19 @@ def get_depth_grads(x, y):
         grads.append(depth_grad([x[ii], y[ii]]))
     return np.array(grads)
 
+def own_aep(x, y, n_own, wake_model, **flow_cases):
+    # AEP [GWh] of the first n_own turbines, including wakes from all turbines
+    _, _, power_ilk, _, local_wind, _ = wake_model(x, y, return_simulationResult=False, **flow_cases)
+    return (power_ilk * local_wind.P_ilk)[:n_own].sum() * 24 * 365 * 1e-9
+
 def lcoe_jac(x, y, **kwargs):
     # 0.) Extract kwargs
     args = SimpleNamespace(**kwargs)
     #
     # 1.) aep
     if args.nf:
-        daep = args.wake_model.aep_gradients(gradient_method=autograd, wrt_arg=['x', 'y'], x=np.concatenate((x,args.xn)), y=np.concatenate((y,args.yn)), ws=args.ws_current["value"], TI=args.TI_current["value"], wd=args.wd_current["value"], time=args.Time["value"])[:args.tur_nr[args.curzone],:args.tur_nr[args.curzone]] * 1e3
+        daep_all = autograd(own_aep, True, (0, 1))(np.concatenate((x,args.xn)), np.concatenate((y,args.yn)), len(x), args.wake_model, ws=args.ws_current["value"], TI=args.TI_current["value"], wd=args.wd_current["value"], time=args.Time["value"])
+        daep = np.array(daep_all)[:, :len(x)] * 1e3
     else:
         daep = args.wake_model.aep_gradients(gradient_method=autograd, wrt_arg=['x', 'y'], x=x, y=y, ws=args.ws_current["value"], TI=args.TI_current["value"], wd=args.wd_current["value"], time=args.Time["value"]) * 1e3
     #
